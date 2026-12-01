@@ -16,49 +16,63 @@ from datetime import date, timedelta
 st.set_page_config(page_title="윤지욱 마케팅 대시보드", page_icon="📊", layout="wide",
                    initial_sidebar_state="expanded")
 
-# ── shadcn zinc 다크 팔레트 (실제 대시보드와 동일) ──
-BG = "#09090b"; CARD = "#18181b"; BORDER = "#27272a"
-TEXT = "#fafafa"; MUTED = "#a1a1aa"
-ACCENT = "#6366f1"; GREEN = "#22c55e"; RED = "#ef4444"; AMBER = "#f59e0b"
+# ── 다크 팔레트 (절제된 뉴트럴 + 토스 블루 액센트) ──
+BG = "#0a0a0c"; CARD = "#141417"; BORDER = "#26262b"
+TEXT = "#f5f5f7"; MUTED = "#9a9aa4"
+ACCENT = "#3182F6"; GREEN = "#22c55e"; RED = "#ef4444"; AMBER = "#f59e0b"
 
 st.markdown(f"""
 <style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/static/pretendard.css');
+html, body, .stApp, [class*="css"] {{ font-family:'Pretendard',-apple-system,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }}
 .stApp {{ background:{BG}; }}
 #MainMenu, header, footer {{ visibility:hidden; }}
-.block-container {{ padding-top:2rem; max-width:1280px; }}
-h1,h2,h3,h4,h5 {{ color:{TEXT}; letter-spacing:-0.01em; }}
-.block-container h1 {{ font-size:1.55rem; }}
-.block-container h3 {{ font-size:1.1rem; }}
-.block-container h5 {{ font-size:0.92rem; }}
+.block-container {{ padding-top:2.2rem; max-width:1240px; }}
+h1,h2,h3,h4,h5 {{ color:{TEXT}; letter-spacing:-0.02em; font-weight:700; }}
+.block-container h1 {{ font-size:1.6rem; font-weight:800; letter-spacing:-0.035em; }}
+.block-container h3 {{ font-size:1.08rem; }}
+.block-container h5 {{ font-size:0.92rem; color:{MUTED}; font-weight:600; letter-spacing:0; }}
 section[data-testid="stSidebar"] h2 {{ font-size:1.0rem; }}
-div[data-testid="stMetric"] {{ background:{CARD}; border:1px solid {BORDER}; border-radius:12px;
-    padding:16px 18px; transition:border-color .15s;
-    min-height:120px; display:flex; flex-direction:column; justify-content:center; }}
-div[data-testid="stMetric"]:hover {{ border-color:{ACCENT}; }}
+
+/* 지표 카드 */
+div[data-testid="stMetric"] {{ background:{CARD}; border:1px solid {BORDER}; border-radius:14px;
+    padding:17px 19px; transition:border-color .18s, transform .18s;
+    min-height:118px; display:flex; flex-direction:column; justify-content:center; }}
+div[data-testid="stMetric"]:hover {{ border-color:{ACCENT}; transform:translateY(-1px); }}
 div[data-testid="stMetricLabel"] {{ white-space:normal !important; overflow:visible !important; }}
 div[data-testid="stMetricLabel"] p {{ color:{MUTED}; font-size:11.5px; font-weight:600;
     letter-spacing:.2px; white-space:normal; overflow:visible; text-overflow:clip; line-height:1.45; }}
-div[data-testid="stMetricValue"] {{ color:{TEXT}; font-size:22px; font-weight:700;
-    font-variant-numeric:tabular-nums; }}
-.stTabs [data-baseweb="tab-list"] {{ gap:30px; }}
-.stTabs [data-baseweb="tab"] {{ font-size:14px; font-weight:600; color:{MUTED};
-    border-bottom:2px solid transparent; padding-bottom:6px; }}
-.stTabs [aria-selected="true"] {{ color:{ACCENT}; border-bottom-color:{ACCENT}; }}
+div[data-testid="stMetricValue"] {{ color:{TEXT}; font-size:23px; font-weight:800;
+    font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }}
+
 div[data-testid="stExpander"] {{ background:{CARD}; border:1px solid {BORDER}; border-radius:12px; }}
-section[data-testid="stSidebar"] {{ background:#0a0a0c; border-right:1px solid {BORDER}; }}
-.demo-banner {{ background:rgba(99,102,241,.12); color:#a5b4fc; border:1px solid rgba(99,102,241,.3);
-    border-radius:10px; padding:9px 14px; font-size:12.5px; font-weight:600; margin-bottom:16px; }}
-div[role="radiogroup"] {{ gap:6px 16px; flex-wrap:wrap; overflow-x:visible; border-bottom:1px solid {BORDER}; margin-bottom:18px; padding-bottom:0; }}
-div[role="radiogroup"] > label {{ margin:0 !important; padding:0 2px 9px 2px; border-bottom:2px solid transparent; white-space:nowrap; flex:0 0 auto; }}
+section[data-testid="stSidebar"] {{ background:#09090b; border-right:1px solid {BORDER}; }}
+.demo-banner {{ background:rgba(49,130,246,.07); color:#8fb6f7; border:1px solid rgba(49,130,246,.22);
+    border-radius:10px; padding:10px 15px; font-size:12.5px; font-weight:600; margin-bottom:20px; }}
+
+/* ===== 상단 탭 (라디오 → 세그먼트 탭) ===== */
+div[role="radiogroup"] {{ gap:3px; flex-wrap:wrap; overflow-x:visible;
+    border-bottom:1px solid {BORDER}; margin-bottom:22px; padding-bottom:0; }}
+div[role="radiogroup"] > label {{ margin:0 !important; padding:9px 15px; position:relative; top:1px;
+    border-radius:9px 9px 0 0; border-bottom:2px solid transparent; white-space:nowrap; flex:0 0 auto;
+    transition:background .15s, color .15s; cursor:pointer; }}
 div[role="radiogroup"] > label > div:first-child {{ display:none !important; }}
-div[role="radiogroup"] > label p {{ font-size:14px; font-weight:600; color:{MUTED}; transition:color .15s; }}
+div[role="radiogroup"] > label p {{ font-size:13.5px; font-weight:600; color:{MUTED};
+    transition:color .15s; letter-spacing:-0.01em; }}
+div[role="radiogroup"] > label:hover {{ background:rgba(255,255,255,.035); }}
 div[role="radiogroup"] > label:hover p {{ color:{TEXT}; }}
 div[role="radiogroup"] > label:has(input:checked) {{ border-bottom-color:{ACCENT}; }}
-div[role="radiogroup"] > label:has(input:checked) p {{ color:{ACCENT}; }}
+div[role="radiogroup"] > label:has(input:checked) p {{ color:{TEXT}; font-weight:800; }}
+
 span[data-baseweb="tag"] {{ max-width:none !important; height:auto !important; }}
 span[data-baseweb="tag"] span {{ max-width:none !important; overflow:visible !important;
     text-overflow:clip !important; white-space:normal !important; }}
 div[data-baseweb="select"] > div {{ border:1px solid {BORDER} !important; border-radius:8px !important; background:{CARD} !important; }}
+/* 주요 버튼 톤 */
+button[kind="primary"] {{ background:{ACCENT} !important; border-color:{ACCENT} !important;
+    border-radius:9px !important; font-weight:700 !important; }}
+.stButton>button {{ border-radius:9px !important; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -476,14 +490,14 @@ _dcomp.html("""<script>
 
 # ── 사이드바 ──
 with st.sidebar:
-    st.markdown('<div style="font-size:17px;font-weight:700;white-space:nowrap;margin:2px 0 6px;">📊 윤지욱 마케팅 대시보드</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;margin:2px 0 6px;">윤지욱 마케팅 대시보드</div>', unsafe_allow_html=True)
     st.caption("캠페인 성과 모니터링 + AI 시뮬레이션")
 
-st.markdown("# 📊 윤지욱 마케팅 대시보드")
+st.markdown("# 윤지욱 마케팅 대시보드")
 st.markdown('<div class="demo-banner">데모 버전 · 표시 수치는 모두 가상 데이터입니다 (실제 광고주 데이터 아님).</div>', unsafe_allow_html=True)
 
 CHS = ["Google Ads", "Meta", "TikTok"]
-TAB_NAMES = ["📊 실시간", "📅 일자별", "🎬 크리에이티브", "🔬 A/B", "🆕 신규소재", "🔁 중복DB", "📺 노출 유튜브 채널", "🔍 경쟁사 실시간 스크랩", "📊 코호트", "🎯 KPI", "🏥 퍼널 단계별 성과진단"]
+TAB_NAMES = ["실시간", "일자별", "크리에이티브", "A/B 테스트", "신규 소재", "중복 DB", "유튜브 노출", "경쟁사 스크랩", "코호트", "KPI", "퍼널 진단"]
 # 표시 순서: 실시간 → 퍼널 → 나머지 (dispatch는 TAB_NAMES 인덱스 그대로 사용하므로 표시 리스트만 재정렬)
 _TAB_DISPLAY = [TAB_NAMES[0], TAB_NAMES[10]] + TAB_NAMES[1:10]
 active = st.radio("탭 네비게이션", _TAB_DISPLAY, horizontal=True, label_visibility="collapsed", key="active_tab")
@@ -491,7 +505,7 @@ active = st.radio("탭 네비게이션", _TAB_DISPLAY, horizontal=True, label_vi
 # ── API 동기화 (탭 하단 배치) ──
 _sync_c = st.columns([1.4, 3])
 with _sync_c[0]:
-    st.button("⚡ API 데이터 동기화", type="primary", use_container_width=True, key="sync")
+    st.button("API 데이터 동기화", type="primary", use_container_width=True, key="sync")
 with _sync_c[1]:
     st.caption(f"마지막 동기화: {TODAY.strftime('%Y-%m-%d')} 14:30 · 데이터 {df['date'].min().strftime('%m/%d')} ~ {TODAY.strftime('%m/%d')}")
 st.divider()
@@ -570,7 +584,7 @@ if active == TAB_NAMES[0]:
 # 2) 📅 일자별
 # ============================================================
 elif active == TAB_NAMES[1]:
-    st.markdown("#### 📅 일자별 성과 상세 비교")
+    st.markdown("#### 일자별 성과 상세 비교")
     st.caption("매체/캠페인 선택 + 기간(또는 A/B 비교)으로 성과를 확인합니다")
 
     def _kr(x): return pd.Timestamp(x).strftime("%-m월 %-d일")
@@ -621,7 +635,7 @@ elif active == TAB_NAMES[1]:
                                    name="CTR", line=dict(color=AMBER, width=2)))
             f.update_xaxes(tickformat="%-m월 %-d일"); st.plotly_chart(chart(f), use_container_width=True)
 
-        st.markdown("##### 🔎 단계별 원인 추적 (캠페인 → 광고그룹 → 소재)")
+        st.markdown("##### 단계별 원인 추적 (캠페인 → 광고그룹 → 소재)")
         st.caption("캠페인을 고르면 그 안의 광고그룹이, 광고그룹을 고르면 그 안의 소재가 단계적으로 펼쳐집니다. 성과가 나빠진 지점을 한 단계씩 좁혀 찾으세요.")
 
         def _ddtbl(frame, gb, lbl):
@@ -677,10 +691,10 @@ elif active == TAB_NAMES[1]:
                              "CPA 변화": f"{cpac:+.0f}%" if acpa else "-"})
             return pd.DataFrame(rows)
 
-        st.markdown("##### 📡 매체별 A vs B (전체 요약)")
+        st.markdown("##### 매체별 A vs B (전체 요약)")
         st.dataframe(_cmp(A, B, "channel", "매체"), use_container_width=True, hide_index=True)
 
-        st.markdown("##### 🔎 단계별 원인 추적 A vs B (캠페인 → 광고그룹 → 소재)")
+        st.markdown("##### 단계별 원인 추적 A vs B (캠페인 → 광고그룹 → 소재)")
         st.caption("캠페인을 고르면 그 안의 광고그룹이, 광고그룹을 고르면 그 안의 소재가 단계적으로 펼쳐집니다. 전환 변화 ↑ / CPA 변화 ↓ 이면 개선.")
 
         # 1단계 · 캠페인
@@ -709,7 +723,7 @@ elif active == TAB_NAMES[1]:
 # 2-2) 🎬 크리에이티브 (소재 분석)
 # ============================================================
 elif active == TAB_NAMES[2]:
-    st.markdown("### 🎬 크리에이티브(소재) 분석")
+    st.markdown("### 크리에이티브(소재) 분석")
     st.caption("영상 소재 중심 — 노출·도달·조회·CTR·CVR·CPA·CPM·CPC 등 다양한 지표 + 평균 시청 시간 + 피로도.")
 
     WATCH = {"영상소재 A": 7.2, "영상소재 B": 8.6, "영상소재 C": 11.4}  # 평균 시청 시간(초)
@@ -889,7 +903,7 @@ elif active == TAB_NAMES[2]:
 # 3) 🔬 A/B테스트
 # ============================================================
 elif active == TAB_NAMES[3]:
-    st.markdown("### 🔬 A/B테스트 — 가설 / 액션 / 성과")
+    st.markdown("### A/B테스트 — 가설 / 액션 / 성과")
     st.caption("Claude 대화로 결정된 액션이 자동 등록됩니다. 액션 이후 일별 성과(실 전환 포함)를 자동 수집.")
 
     import calendar as _cal
@@ -945,7 +959,7 @@ elif active == TAB_NAMES[3]:
     st.markdown(f"#### {flt} ({len(actsf)}건)")
     st.dataframe(actsf, use_container_width=True, hide_index=True)
 
-    st.markdown("##### 🔬 테스트 선택 → 검증 가설 · 성과 조회")
+    st.markdown("##### 테스트 선택 → 검증 가설 · 성과 조회")
     camp = st.selectbox("테스트(캠페인) 선택", sorted(df.campaign.unique()), key="ab_camp")
 
     AB_INFO = {
@@ -971,7 +985,7 @@ elif active == TAB_NAMES[3]:
         cb.success(f"**🎬 액션**\n\n{act}")
 
     # 🎬 소재 미리보기 (선택 테스트의 소재 — 임시 썸네일)
-    st.markdown("##### 🎬 투입 소재 미리보기")
+    st.markdown("##### 투입 소재 미리보기")
     _camp_cr = sorted(df[df.campaign == camp].creative.unique())
     _ncols = st.columns(max(1, len(_camp_cr)))
     for _col, _cr in zip(_ncols, _camp_cr):
@@ -1057,7 +1071,7 @@ elif active == TAB_NAMES[3]:
 # 5) 🆕 신규소재
 # ============================================================
 elif active == TAB_NAMES[4]:
-    st.markdown("### 🆕 신규 소재 D+4 모니터링")
+    st.markdown("### 신규 소재 D+4 모니터링")
     st.caption("첫 노출일이 21일 이내인 광고 자동 감지. D+0~D+3 학습 페이즈 관망 → D+4부터 본인 CPA × 기존 회복 진단.")
     st.button("🔄 신규 소재 API 조회", type="primary", key="new_scan")
     assets = [
@@ -1101,7 +1115,7 @@ elif active == TAB_NAMES[4]:
                               "CVR(%)": f"{_cv/_clk*100:.2f}", "CPA": won(_sp / _cv)})
             st.dataframe(pd.DataFrame(_rows), use_container_width=True, hide_index=True)
 
-    st.markdown("#### 📈 신규 소재 CPA 추이 (D+0 → 현재)")
+    st.markdown("#### 신규 소재 CPA 추이 (D+0 → 현재)")
     _f = go.Figure()
     for a in assets:
         nd = a["d"] + 1
@@ -1114,7 +1128,7 @@ elif active == TAB_NAMES[4]:
 # 6) 🔁 중복률
 # ============================================================
 elif active == TAB_NAMES[5]:
-    st.markdown("### 🔁 중복DB 현황")
+    st.markdown("### 중복DB 현황")
     st.caption("선택 기간 전체 DB에서 연락처 중복 측정. 첫 등장은 unique, 이후 등장은 중복으로 카운트. "
                "조회 기간이 길수록 중복률이 올라갑니다 (같은 번호의 재등장 확률↑).")
 
@@ -1167,7 +1181,7 @@ elif active == TAB_NAMES[5]:
     k[3].metric("조회 단위", f"{unit} · {win}일")
 
     # ── 추이 차트 (단위에 맞게) ──
-    st.markdown("#### 📈 중복률 추이")
+    st.markdown("#### 중복률 추이")
     if unit == "주별":
         rows = []
         for wk, x in ddf.groupby(ddf.date.dt.to_period("W-SUN")):
@@ -1207,7 +1221,7 @@ elif active == TAB_NAMES[5]:
 # 7) 📺 노출 유튜브 채널
 # ============================================================
 elif active == TAB_NAMES[6]:
-    st.markdown("### 📺 노출 Youtube 채널")
+    st.markdown("### 노출 Youtube 채널")
     st.caption("Google Ads 디멘드젠 캠페인이 노출된 YouTube 채널 풀을 분석합니다.")
 
     _gcamps = sorted(df[df.channel == "Google Ads"].campaign.unique())
@@ -1247,7 +1261,7 @@ elif active == TAB_NAMES[6]:
         k[0].metric("총 노출 채널", f"{int(latest.total):,}개")
         k[1].metric("기간 내 신규 유입 채널", f"{int(sub.new.sum()):,}개")
         k[2].metric("전환 우수 채널 유지", f"{int(latest.good):,}개", "전환 발생 채널", delta_color="off")
-        st.markdown("#### 📈 일별 채널 수 추이")
+        st.markdown("#### 일별 채널 수 추이")
         f = go.Figure()
         f.add_bar(x=sub.date, y=sub.new, name="신규 유입 채널", marker_color=AMBER)
         f.add_trace(go.Scatter(x=sub.date, y=sub.total, name="총 노출 채널", line=dict(color=ACCENT, width=2.5)))
@@ -1268,7 +1282,7 @@ elif active == TAB_NAMES[6]:
         k[0].metric("총 노출 채널", f"{bt:,}개", f"{bt-at:+,} vs A")
         k[1].metric("신규 유입 채널", f"{bn:,}개", f"{bn-an:+,} vs A")
         k[2].metric("전환 우수 채널 유지", f"{bg:,}개", f"{bg-ag:+,} vs A")
-        st.markdown("#### 📊 기간 A vs B 비교")
+        st.markdown("#### 기간 A vs B 비교")
         comp = pd.DataFrame({"구분": ["총 노출 채널", "신규 유입 채널", "전환 우수 채널"], "A": [at, an, ag], "B": [bt, bn, bg]})
         f = go.Figure()
         f.add_bar(x=comp["구분"], y=comp.A, name="기간 A", marker_color="#3f3f46")
@@ -1276,7 +1290,7 @@ elif active == TAB_NAMES[6]:
         st.plotly_chart(chart(f, 320), use_container_width=True)
 
     _camps = sorted(df[df.channel == "Google Ads"].campaign.unique())
-    st.markdown("#### 💰 비용 누수 추정 (캠페인 간 채널 중복)")
+    st.markdown("#### 비용 누수 추정 (캠페인 간 채널 중복)")
     leak = pd.DataFrame([
         dict(캠페인A=_camps[0], 캠페인B=_camps[1], 공유채널=42, **{"겹침%": "38.0%", "추정누수(원)": "1,240,000"}),
     ])
@@ -1287,12 +1301,12 @@ elif active == TAB_NAMES[6]:
 # 8) 🔍 경쟁사
 # ============================================================
 elif active == TAB_NAMES[7]:
-    st.markdown("### 🔍 경쟁사 분석")
+    st.markdown("### 경쟁사 분석")
     cc1, cc2 = st.columns([1, 4])
     cc1.button("🔄 수동 스크래핑", type="primary", use_container_width=True, key="comp_scrape")
     cc2.caption(f"마지막 스크래핑: {TODAY.strftime('%Y-%m-%d')} 03:00 · 24시간 주기 자동 실행")
 
-    st.markdown("#### 🔔 LP 변경 감지 (콘텐츠 해시 기반)")
+    st.markdown("#### LP 변경 감지 (콘텐츠 해시 기반)")
     st.caption("경쟁사 LP의 가격·메인 훅·CTA·폼 텍스트를 추출 → **SHA-256 해시로 지문 생성** → 매일 직전 스냅샷 해시와 비교해 "
                "값이 달라지면 '변경'으로 감지합니다. (※ 노출 점유율 같은 경쟁사 내부 광고 데이터는 스크래핑으로 알 수 없어 다루지 않습니다.)")
     k = st.columns(3)
@@ -1300,7 +1314,7 @@ elif active == TAB_NAMES[7]:
     k[1].metric("최근 24h 변경 감지", "1건", "경쟁사 A", delta_color="off")
     k[2].metric("감지 방식", "SHA-256 해시 비교")
 
-    st.markdown("#### 📊 경쟁사 LP 비교")
+    st.markdown("#### 경쟁사 LP 비교")
     comp = pd.DataFrame([
         dict(경쟁사="경쟁사 A", 가격="29만원/개", **{"메인 훅": "당일 식립 가능"}, CTA="무료 상담 신청", 폼필드="이름·연락처", 변경="🔴 변경됨"),
         dict(경쟁사="경쟁사 B", 가격="35만원/개", **{"메인 훅": "20년 경력 원장"}, CTA="이벤트 마감임박", 폼필드="연락처", 변경="✅ 동일"),
@@ -1309,7 +1323,7 @@ elif active == TAB_NAMES[7]:
     ])
     st.dataframe(comp, use_container_width=True, hide_index=True)
 
-    st.markdown("#### 📜 스크래핑 이력")
+    st.markdown("#### 스크래핑 이력")
     hist = pd.DataFrame([
         dict(일시=f"{TODAY.strftime('%m-%d')} 03:00", 경쟁사="경쟁사 A", 변경="🔴 변경", 해시="a3f9…"),
         dict(일시=f"{(TODAY-pd.Timedelta(days=1)).strftime('%m-%d')} 03:00", 경쟁사="경쟁사 A", 변경="✅ 동일", 해시="b1c7…"),
@@ -1322,7 +1336,7 @@ elif active == TAB_NAMES[7]:
 # 9) 📊 코호트 (지역별 CPA 코호트)
 # ============================================================
 elif active == TAB_NAMES[8]:
-    st.markdown("### 📊 지역별 코호트 분석")
+    st.markdown("### 지역별 코호트 분석")
     # ── 코호트 지표 정의 ── 각 지표를 왜 넣었는지는 아래 selectbox 옆 설명/캡션 참조
     METRICS = {
         "CPA(원)":   dict(name="CPA",   suffix="원", title="CPA(원)",   worse_high=True,
@@ -1477,7 +1491,7 @@ elif active == TAB_NAMES[8]:
                "전 지역이 동시에 움직이면 개별 운영 실수가 아니라 시장 전체 이슈(명절·시즌·경쟁).")
 
     st.divider()
-    st.markdown("#### 🔬 캠페인 수명 진단 — CVR · 중복DB율 · CPA 한눈에 겹쳐보기")
+    st.markdown("#### 캠페인 수명 진단 — CVR · 중복DB율 · CPA 한눈에 겹쳐보기")
     st.caption("히트맵은 한 번에 한 지표만 보여줘서, 캠페인 하나를 골라 **세 지표를 겹쳐** 무너지는 순서와 풀 소진 변곡점을 같이 봅니다.")
     sel_camp = st.selectbox("캠페인(지역) 선택", camps, key="coh_life")
     _s = starts[sel_camp]; _lw = LASTW - _s; _bs = bases[sel_camp]
