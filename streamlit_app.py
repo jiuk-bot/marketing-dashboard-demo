@@ -73,6 +73,28 @@ div[data-baseweb="select"] > div {{ border:1px solid {BORDER} !important; border
 button[kind="primary"] {{ background:{ACCENT} !important; border-color:{ACCENT} !important;
     border-radius:9px !important; font-weight:700 !important; }}
 .stButton>button {{ border-radius:9px !important; }}
+
+/* ===== 상단 탭 — 세그먼트 컨트롤 (프리미엄) ===== */
+div[data-testid="stSegmentedControl"] {{ margin-bottom:24px; }}
+div[data-testid="stSegmentedControl"] > div {{ gap:4px !important; flex-wrap:wrap; }}
+div[data-testid="stSegmentedControl"] button {{
+    background:transparent !important; border:1px solid transparent !important;
+    color:{MUTED} !important; padding:7px 15px !important; border-radius:10px !important;
+    min-height:0 !important; box-shadow:none !important;
+    transition:background .16s, color .16s, border-color .16s; }}
+div[data-testid="stSegmentedControl"] button p {{ font-size:13.5px !important; font-weight:600 !important;
+    letter-spacing:-.01em !important; color:inherit !important; }}
+div[data-testid="stSegmentedControl"] button:hover {{
+    background:rgba(255,255,255,.045) !important; color:{TEXT} !important; }}
+div[data-testid="stSegmentedControl"] button[aria-checked="true"],
+div[data-testid="stSegmentedControl"] button[aria-pressed="true"],
+div[data-testid="stSegmentedControl"] button[data-selected="true"] {{
+    background:rgba(49,130,246,.12) !important; border-color:rgba(49,130,246,.42) !important;
+    color:#ffffff !important; box-shadow:0 2px 10px -3px rgba(49,130,246,.45) !important; }}
+div[data-testid="stSegmentedControl"] button[aria-checked="true"] p,
+div[data-testid="stSegmentedControl"] button[aria-pressed="true"] p,
+div[data-testid="stSegmentedControl"] button[data-selected="true"] p {{
+    font-weight:800 !important; color:#ffffff !important; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -500,7 +522,10 @@ CHS = ["Google Ads", "Meta", "TikTok"]
 TAB_NAMES = ["실시간", "일자별", "크리에이티브", "A/B 테스트", "신규 소재", "중복 DB", "유튜브 노출", "경쟁사 스크랩", "코호트", "KPI", "퍼널 진단"]
 # 표시 순서: 실시간 → 퍼널 → 나머지 (dispatch는 TAB_NAMES 인덱스 그대로 사용하므로 표시 리스트만 재정렬)
 _TAB_DISPLAY = [TAB_NAMES[0], TAB_NAMES[10]] + TAB_NAMES[1:10]
-active = st.radio("탭 네비게이션", _TAB_DISPLAY, horizontal=True, label_visibility="collapsed", key="active_tab")
+active = st.segmented_control("탭 네비게이션", _TAB_DISPLAY, default=_TAB_DISPLAY[0],
+                              selection_mode="single", label_visibility="collapsed", key="active_tab")
+if not active:
+    active = _TAB_DISPLAY[0]
 
 # ── API 동기화 (탭 하단 배치) ──
 _sync_c = st.columns([1.4, 3])
