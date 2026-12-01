@@ -228,6 +228,35 @@ def _funnel_totals(fdf, month, media="전체"):
 
 def won(v): return f"₩{int(v):,}"
 
+def show_df(obj, **kw):
+    """모든 데이터프레임 숫자에 천단위 콤마 + 적정 소수 자리 적용."""
+    sty = obj.style if isinstance(obj, pd.DataFrame) else obj
+    try:
+        data = sty.data
+    except Exception:
+        return st.dataframe(obj, **kw)
+    fmt = {}
+    for col in data.columns:
+        k = data[col].dtype.kind
+        if k not in "fi":
+            continue
+        nm = str(col)
+        if "ROAS" in nm:
+            fmt[col] = "{:,.0f}"
+        elif ("%" in nm) or nm.endswith("율") or any(x in nm for x in ("CTR", "CVR", "VTR", "비율")):
+            fmt[col] = "{:,.2f}"
+        elif k == "f":
+            fmt[col] = "{:,.2f}"
+        else:
+            fmt[col] = "{:,.0f}"
+    if fmt:
+        try:
+            sty = sty.format(fmt)
+        except Exception:
+            pass
+    return st.dataframe(sty, **kw)
+
+
 
 df = metrics(gen())
 df["month"] = df["date"].dt.to_period("M").astype(str)
@@ -597,7 +626,7 @@ if active == TAB_NAMES[0]:
         "CTR(%)": g.CTR.map(lambda x: f"{x:.2f}"), "전환(실제)": g.real_conv.map(lambda x: f"{int(x):,}"),
         "CPA(실제)": g.real_cpa.map(lambda x: won(x) if x else "-"),
         "전일 실CPA": g.y_real_cpa.map(lambda x: won(x) if x else "-")})
-    st.dataframe(disp, use_container_width=True, hide_index=True)
+    show_df(disp, use_container_width=True, hide_index=True)
 
     st.markdown("##### 크리에이티브(소재)별 금일 성과")
     _cmf = st.multiselect("📡 매체 필터", CHS, default=CHS, key="rt_cre_media")
@@ -614,7 +643,7 @@ if active == TAB_NAMES[0]:
         "클릭": cg.clicks.map(lambda x: f"{int(x):,}"), "CTR(%)": cg.CTR.map(lambda x: f"{x:.2f}"),
         "전환(실제)": cg.real_conv.map(lambda x: f"{int(x):,}"),
         "CPA(실제)": cg.real_cpa.map(lambda x: won(x) if x else "-")})
-    st.dataframe(cdisp, use_container_width=True, hide_index=True, height=400)
+    show_df(cdisp, use_container_width=True, hide_index=True, height=400)
 
 # ============================================================
 # 2) 📅 일자별
@@ -685,7 +714,7 @@ elif active == TAB_NAMES[1]:
 
         # 1단계 · 캠페인
         st.markdown("**1단계 · 캠페인**")
-        st.dataframe(_ddtbl(d, "campaign", "캠페인"), use_container_width=True, hide_index=True)
+        show_df(_ddtbl(d, "campaign", "캠페인"), use_container_width=True, hide_index=True)
         camp_sel = st.multiselect("👉 조회할 캠페인 선택 (비우면 여기까지)", sorted(d.campaign.unique()), default=[], key="dd_camp")
 
         # 2단계 · 광고그룹 (선택한 캠페인 안)
@@ -693,7 +722,7 @@ elif active == TAB_NAMES[1]:
             d2 = d[d.campaign.isin(camp_sel)].copy()
             d2["_ag"] = d2.campaign + " · " + d2.adgroup
             st.markdown("**2단계 · 광고그룹** — 선택한 캠페인 내부")
-            st.dataframe(_ddtbl(d2, "_ag", "광고그룹"), use_container_width=True, hide_index=True)
+            show_df(_ddtbl(d2, "_ag", "광고그룹"), use_container_width=True, hide_index=True)
             ag_sel = st.multiselect("👉 조회할 광고그룹 선택 (비우면 여기까지)", sorted(d2["_ag"].unique()), default=[], key="dd_ag")
 
             # 3단계 · 소재 (선택한 광고그룹 안)
@@ -701,7 +730,7 @@ elif active == TAB_NAMES[1]:
                 d3 = d2[d2["_ag"].isin(ag_sel)].copy()
                 d3["_cr"] = d3.campaign + " · " + d3.adgroup + " · " + d3.creative.astype(str)
                 st.markdown("**3단계 · 소재** — 선택한 광고그룹 내부")
-                st.dataframe(_ddtbl(d3, "_cr", "소재"), use_container_width=True, hide_index=True)
+                show_df(_ddtbl(d3, "_cr", "소재"), use_container_width=True, hide_index=True)
     else:
         cc = st.columns(4)
         a1 = cc[0].date_input("기간 A 시작", value=TODAY - pd.Timedelta(days=27), min_value=df.date.min(), max_value=TODAY, key="dc_a1")
@@ -728,14 +757,14 @@ elif active == TAB_NAMES[1]:
             return pd.DataFrame(rows)
 
         st.markdown("##### 매체별 A vs B (전체 요약)")
-        st.dataframe(_cmp(A, B, "channel", "매체"), use_container_width=True, hide_index=True)
+        show_df(_cmp(A, B, "channel", "매체"), use_container_width=True, hide_index=True)
 
         st.markdown("##### 단계별 원인 추적 A vs B (캠페인 → 광고그룹 → 소재)")
         st.caption("캠페인을 고르면 그 안의 광고그룹이, 광고그룹을 고르면 그 안의 소재가 단계적으로 펼쳐집니다. 전환 변화 ↑ / CPA 변화 ↓ 이면 개선.")
 
         # 1단계 · 캠페인
         st.markdown("**1단계 · 캠페인**")
-        st.dataframe(_cmp(A, B, "campaign", "캠페인"), use_container_width=True, hide_index=True)
+        show_df(_cmp(A, B, "campaign", "캠페인"), use_container_width=True, hide_index=True)
         dc_camp = st.multiselect("👉 조회할 캠페인 선택 (비우면 여기까지)", sorted(set(A.campaign) | set(B.campaign)), default=[], key="dc_camp")
 
         # 2단계 · 광고그룹 (선택한 캠페인 안)
@@ -744,7 +773,7 @@ elif active == TAB_NAMES[1]:
             A2["_ag"] = A2.campaign + " · " + A2.adgroup
             B2["_ag"] = B2.campaign + " · " + B2.adgroup
             st.markdown("**2단계 · 광고그룹** — 선택한 캠페인 내부")
-            st.dataframe(_cmp(A2, B2, "_ag", "광고그룹"), use_container_width=True, hide_index=True)
+            show_df(_cmp(A2, B2, "_ag", "광고그룹"), use_container_width=True, hide_index=True)
             dc_ag = st.multiselect("👉 조회할 광고그룹 선택 (비우면 여기까지)", sorted(set(A2["_ag"]) | set(B2["_ag"])), default=[], key="dc_ag")
 
             # 3단계 · 소재 (선택한 광고그룹 안)
@@ -753,7 +782,7 @@ elif active == TAB_NAMES[1]:
                 A3["_cr"] = A3.campaign + " · " + A3.adgroup + " · " + A3.creative.astype(str)
                 B3["_cr"] = B3.campaign + " · " + B3.adgroup + " · " + B3.creative.astype(str)
                 st.markdown("**3단계 · 소재** — 선택한 광고그룹 내부")
-                st.dataframe(_cmp(A3, B3, "_cr", "소재"), use_container_width=True, hide_index=True)
+                show_df(_cmp(A3, B3, "_cr", "소재"), use_container_width=True, hide_index=True)
 
 # ============================================================
 # 2-2) 🎬 크리에이티브 (소재 분석)
@@ -881,7 +910,7 @@ elif active == TAB_NAMES[2]:
         sel = st.multiselect("표시 지표 (비우면 전체)", allc,
                              default=["노출", "조회수", "CTR(%)", "CPC", "CPM", "전환", "CVR(%)", "CPA", "ROAS(%)"], key="cr_cols")
         show = ["소재"] + (sel if sel else allc)
-        st.dataframe(full[show], use_container_width=True, hide_index=True)
+        show_df(full[show], use_container_width=True, hide_index=True)
 
         # ② 일자별 소재 성과 (지표 선택 — 추이 + 피로도)
         st.markdown("##### 일자별 소재 성과")
@@ -914,9 +943,9 @@ elif active == TAB_NAMES[2]:
                    "CPA": "CPA", "CVR": "CVR(%)", "CPM": "CPM", "CPC": "CPC"}.get(dmetric)
             if _hl and _hl in disp.columns:
                 _sty = disp.style.set_properties(subset=[_hl], **{"background-color": "rgba(99,102,241,0.22)", "font-weight": "700"})
-                st.dataframe(_sty, use_container_width=True, hide_index=True)
+                show_df(_sty, use_container_width=True, hide_index=True)
             else:
-                st.dataframe(disp, use_container_width=True, hide_index=True)
+                show_df(disp, use_container_width=True, hide_index=True)
             st.caption(f"조회 기간 전체 지표를 일자별로. 위에서 선택한 '{dmetric}' 열을 강조 표시.")
     else:
         def _m(frame):
@@ -932,7 +961,7 @@ elif active == TAB_NAMES[2]:
                          "A CPA": (won(acpa) if acpa else "-"), "B CPA": (won(bcpa) if bcpa else "-"),
                          "CPA 변화": (f"{(bcpa/acpa-1)*100:+.0f}%" if acpa else "-"),
                          "A CVR(%)": f"{acvr:.2f}", "B CVR(%)": f"{bcvr:.2f}"})
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        show_df(pd.DataFrame(rows), use_container_width=True, hide_index=True)
         st.caption("전환·CPA·CVR이 기간 A → B 사이 어떻게 바뀌었는지 소재별로 비교.")
 
 # ============================================================
@@ -993,7 +1022,7 @@ elif active == TAB_NAMES[3]:
     _fm = {"🟡 진행 중": "🟡 진행중", "🟢 완료": "🟢 성공", "🔴 실패": "🔴 실패"}
     actsf = acts if flt == "📋 전체" else acts[acts["상태"] == _fm[flt]]
     st.markdown(f"#### {flt} ({len(actsf)}건)")
-    st.dataframe(actsf, use_container_width=True, hide_index=True)
+    show_df(actsf, use_container_width=True, hide_index=True)
 
     st.markdown("##### 테스트 선택 → 검증 가설 · 성과 조회")
     camp = st.selectbox("테스트(캠페인) 선택", sorted(df.campaign.unique()), key="ab_camp")
@@ -1082,7 +1111,7 @@ elif active == TAB_NAMES[3]:
     _selcols = st.multiselect("표시 지표 (비우면 전체)", _allcols, default=[], key="ab_dcols",
                               help="CPM·CTR 등 보고 싶은 지표만 골라서 볼 수 있습니다")
     _show = ["날짜"] + (_selcols if _selcols else _allcols)
-    st.dataframe(cddisp[_show], use_container_width=True, hide_index=True, height=360)
+    show_df(cddisp[_show], use_container_width=True, hide_index=True, height=360)
 
     st.markdown("**📝 평가**")
     _evd = (TODAY + pd.Timedelta(days=7)).strftime("%-m월 %-d일")
@@ -1149,7 +1178,7 @@ elif active == TAB_NAMES[4]:
                               "노출": f"{_imp:,}", "CPM": won(_sp / _imp * 1000), "도달": f"{_rch:,}",
                               "CTR(%)": f"{_clk/_imp*100:.2f}", "CPC": won(_sp / _clk),
                               "CVR(%)": f"{_cv/_clk*100:.2f}", "CPA": won(_sp / _cv)})
-            st.dataframe(pd.DataFrame(_rows), use_container_width=True, hide_index=True)
+            show_df(pd.DataFrame(_rows), use_container_width=True, hide_index=True)
 
     st.markdown("#### 신규 소재 CPA 추이 (D+0 → 현재)")
     _f = go.Figure()
@@ -1251,7 +1280,7 @@ elif active == TAB_NAMES[5]:
         cdb = int(period_db * w)
         crate = round(min(26, max(2, period_rate * np.random.uniform(0.82, 1.2))), 1)
         rows.append({"캠페인": c, "기간 합산 DB": f"{cdb:,}", "중복 건": f"{int(cdb * crate / 100):,}", "중복률": f"{crate:.1f}%"})
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    show_df(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
 # ============================================================
 # 7) 📺 노출 유튜브 채널
@@ -1330,7 +1359,7 @@ elif active == TAB_NAMES[6]:
     leak = pd.DataFrame([
         dict(캠페인A=_camps[0], 캠페인B=_camps[1], 공유채널=42, **{"겹침%": "38.0%", "추정누수(원)": "1,240,000"}),
     ])
-    st.dataframe(leak, use_container_width=True, hide_index=True)
+    show_df(leak, use_container_width=True, hide_index=True)
     st.caption("⚠️ 추정 누수는 보수적 하한값 — 공유 채널이 많을수록 같은 시청자에게 중복 노출 중.")
 
 # ============================================================
@@ -1357,7 +1386,7 @@ elif active == TAB_NAMES[7]:
         dict(경쟁사="경쟁사 C", 가격="33만원/개", **{"메인 훅": "100% 책임시술"}, CTA="비용 확인하기", 폼필드="이름·연락처·지역", 변경="✅ 동일"),
         dict(경쟁사="🟢 우리(자사)", 가격="31만원/개", **{"메인 훅": "무료 정밀검진"}, CTA="검진 예약", 폼필드="연락처", 변경="✅ 동일"),
     ])
-    st.dataframe(comp, use_container_width=True, hide_index=True)
+    show_df(comp, use_container_width=True, hide_index=True)
 
     st.markdown("#### 스크래핑 이력")
     hist = pd.DataFrame([
@@ -1365,7 +1394,7 @@ elif active == TAB_NAMES[7]:
         dict(일시=f"{(TODAY-pd.Timedelta(days=1)).strftime('%m-%d')} 03:00", 경쟁사="경쟁사 A", 변경="✅ 동일", 해시="b1c7…"),
         dict(일시=f"{(TODAY-pd.Timedelta(days=1)).strftime('%m-%d')} 03:00", 경쟁사="경쟁사 B", 변경="✅ 동일", 해시="d4e2…"),
     ])
-    st.dataframe(hist, use_container_width=True, hide_index=True)
+    show_df(hist, use_container_width=True, hide_index=True)
     st.caption("LP·가격·CTA 변경 감지 시 텔레그램 자동 알림.")
 
 # ============================================================
@@ -1625,7 +1654,7 @@ elif active == TAB_NAMES[9]:
     _cpa_rows.append({
         "매체": "전체", "누적 평균 CPA": f"{_acpa:,.0f}원", "일 평균 CPA": "—",
         "목표 대비": (f"🔴 +{_ag:,.0f}원 (초과)" if _ag > 0 else f"🟢 {_ag:,.0f}원 (달성)")})
-    st.dataframe(pd.DataFrame(_cpa_rows), hide_index=True, use_container_width=True)
+    show_df(pd.DataFrame(_cpa_rows), hide_index=True, use_container_width=True)
     st.caption(f"💡 **{_mm}월 {_base_day}일까지 누적** · 목표 **{_TGT_CPA:,}원** 이하 = 달성(🟢). "
                f"누적 평균이 목표를 넘으면(🔴), 남은 기간 일 CPA를 목표 아래로 낮춰 끌어내려야 합니다.")
 
@@ -1769,7 +1798,7 @@ elif active == TAB_NAMES[10]:
         _disp.columns = ["매체", "지역", "DB비율%", "DB수", "내원율%", "객단가", "ROAS%", "병목 단계"]
         _fmt = {"DB비율%": "{:.1f}", "DB수": "{:,.0f}", "내원율%": "{:.1f}", "객단가": "{:,.0f}", "ROAS%": "{:.0f}"}
     _disp = _disp.sort_values(["매체", "ROAS%"], ascending=[True, False])
-    st.dataframe(_disp.style.format(_fmt), use_container_width=True, hide_index=True, height=430)
+    show_df(_disp.style.format(_fmt), use_container_width=True, hide_index=True, height=430)
 
     # ── 단계별 3개월 변화율 (4월 대비 %) ──
     st.markdown(f"###### {_selm} · 4월 대비 단계별 변화율")
