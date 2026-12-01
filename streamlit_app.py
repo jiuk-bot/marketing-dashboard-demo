@@ -74,27 +74,35 @@ button[kind="primary"] {{ background:{ACCENT} !important; border-color:{ACCENT} 
     border-radius:9px !important; font-weight:700 !important; }}
 .stButton>button {{ border-radius:9px !important; }}
 
-/* ===== 상단 탭 — 세그먼트 컨트롤 (프리미엄) ===== */
-div[data-testid="stSegmentedControl"] {{ margin-bottom:24px; }}
-div[data-testid="stSegmentedControl"] > div {{ gap:4px !important; flex-wrap:wrap; }}
+/* 좌측 'streamlitApp' 페이지 나브 숨김 */
+[data-testid="stSidebarNav"], [data-testid="stSidebarNavItems"],
+[data-testid="stSidebarNavSeparator"] {{ display:none !important; }}
+
+/* ===== 상단 탭 — 풀폭 프리미엄 세그먼트 바 ===== */
+div[data-testid="stSegmentedControl"] {{ margin-bottom:22px; }}
+div[data-testid="stSegmentedControl"] > div {{
+    display:flex !important; width:100% !important; gap:3px !important; flex-wrap:nowrap !important;
+    background:{CARD} !important; border:1px solid {BORDER} !important;
+    border-radius:13px !important; padding:4px !important; }}
 div[data-testid="stSegmentedControl"] button {{
-    background:transparent !important; border:1px solid transparent !important;
-    color:{MUTED} !important; padding:7px 15px !important; border-radius:10px !important;
-    min-height:0 !important; box-shadow:none !important;
-    transition:background .16s, color .16s, border-color .16s; }}
-div[data-testid="stSegmentedControl"] button p {{ font-size:13.5px !important; font-weight:600 !important;
-    letter-spacing:-.01em !important; color:inherit !important; }}
+    flex:1 1 0 !important; min-width:0 !important;
+    background:transparent !important; border:none !important; border-radius:9px !important;
+    color:{MUTED} !important; padding:9px 6px !important; min-height:0 !important; box-shadow:none !important;
+    transition:background .16s, color .16s; }}
+div[data-testid="stSegmentedControl"] button p {{ font-size:13px !important; font-weight:600 !important;
+    letter-spacing:-.015em !important; white-space:nowrap !important; color:inherit !important;
+    overflow:hidden !important; text-overflow:ellipsis !important; }}
 div[data-testid="stSegmentedControl"] button:hover {{
-    background:rgba(255,255,255,.045) !important; color:{TEXT} !important; }}
+    background:rgba(255,255,255,.05) !important; color:{TEXT} !important; }}
 div[data-testid="stSegmentedControl"] button[aria-checked="true"],
 div[data-testid="stSegmentedControl"] button[aria-pressed="true"],
 div[data-testid="stSegmentedControl"] button[data-selected="true"] {{
-    background:rgba(49,130,246,.12) !important; border-color:rgba(49,130,246,.42) !important;
-    color:#ffffff !important; box-shadow:0 2px 10px -3px rgba(49,130,246,.45) !important; }}
+    background:{ACCENT} !important; border:none !important;
+    box-shadow:0 2px 12px -3px rgba(49,130,246,.6) !important; }}
 div[data-testid="stSegmentedControl"] button[aria-checked="true"] p,
 div[data-testid="stSegmentedControl"] button[aria-pressed="true"] p,
 div[data-testid="stSegmentedControl"] button[data-selected="true"] p {{
-    font-weight:800 !important; color:#ffffff !important; }}
+    color:#ffffff !important; font-weight:800 !important; }}
 </style>
 """, unsafe_allow_html=True)
 
