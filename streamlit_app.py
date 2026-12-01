@@ -80,12 +80,13 @@ button[kind="primary"] {{ background:{ACCENT} !important; border-color:{ACCENT} 
 
 /* ===== 상단 탭 — 풀폭 프리미엄 세그먼트 바 ===== */
 div[data-testid="stSegmentedControl"] {{ margin-bottom:22px; }}
-div[data-testid="stSegmentedControl"] > div {{
+div[data-testid="stSegmentedControl"] [role="group"] {{
     display:flex !important; width:100% !important; gap:3px !important; flex-wrap:nowrap !important;
     background:{CARD} !important; border:1px solid {BORDER} !important;
     border-radius:13px !important; padding:4px !important; }}
+div[data-testid="stSegmentedControl"] [role="group"] > * {{ flex:1 1 0 !important; min-width:0 !important; display:flex !important; }}
 div[data-testid="stSegmentedControl"] button {{
-    flex:1 1 0 !important; min-width:0 !important;
+    width:100% !important; flex:1 1 0 !important; min-width:0 !important;
     background:transparent !important; border:none !important; border-radius:9px !important;
     color:{MUTED} !important; padding:9px 6px !important; min-height:0 !important; box-shadow:none !important;
     transition:background .16s, color .16s; }}
@@ -96,12 +97,14 @@ div[data-testid="stSegmentedControl"] button:hover {{
     background:rgba(255,255,255,.05) !important; color:{TEXT} !important; }}
 div[data-testid="stSegmentedControl"] button[aria-checked="true"],
 div[data-testid="stSegmentedControl"] button[aria-pressed="true"],
-div[data-testid="stSegmentedControl"] button[data-selected="true"] {{
+div[data-testid="stSegmentedControl"] button[data-selected="true"],
+div[data-testid="stSegmentedControl"] button[kind*="Active"] {{
     background:{ACCENT} !important; border:none !important;
     box-shadow:0 2px 12px -3px rgba(49,130,246,.6) !important; }}
 div[data-testid="stSegmentedControl"] button[aria-checked="true"] p,
 div[data-testid="stSegmentedControl"] button[aria-pressed="true"] p,
-div[data-testid="stSegmentedControl"] button[data-selected="true"] p {{
+div[data-testid="stSegmentedControl"] button[data-selected="true"] p,
+div[data-testid="stSegmentedControl"] button[kind*="Active"] p {{
     color:#ffffff !important; font-weight:800 !important; }}
 </style>
 """, unsafe_allow_html=True)
